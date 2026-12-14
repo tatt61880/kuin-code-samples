@@ -1,0 +1,98 @@
+{{{
+	Ini.kn v0.6 (for Kuin 1.01):
+		Last Modified: 2014/02/16 01:24:09.
+		Created by @tatt61880
+			https://twitter.com/tatt61880
+			https://github.com/tatt61880
+}}}
+
+class CIni()
+	var filename: []char
+	func Init(filename_: []char): @CIni
+		do me.filename :: filename_
+		return me
+	end func
+	func SetStr(sections_: []char, key_: []char, value_: []char): bool
+		var num: int :: me.GetLineNum()
+		var keys: [][]char :: #[num][]char
+		var values: [][]char :: #[num][]char
+		do me.LoadData(keys, values)
+		var sk: []char :: sections_ ~ "@" ~ key_
+
+		var new_data: []char :: ""
+		for i(0, num-1)
+			if(keys[i] <> sk)
+				do new_data :~ keys[i] ~ "=" ~ values[i] ~ "\n"
+			end if
+		end for
+		if(value_ <>& null)
+			do new_data :~ sk ~ "=" ~ value_ ~ "\n"
+		end if
+		do SaveData@Save(me.filename, new_data.ToBins())
+	end func
+	func GetStr(sections_: []char, key_: []char, default_: []char): []char
+		var num: int :: me.GetLineNum()
+		var keys: [][]char :: #[num][]char
+		var values: [][]char :: #[num][]char
+		do me.LoadData(keys, values)
+		var sk: []char :: sections_ ~ "@" ~ key_
+
+		for i(0, num - 1)
+			if(keys[i] = sk)
+				return values[i]
+			end if
+		end for
+		return default_
+	end func
+	func SetInt(sections_: []char, key_: []char, value_: int): bool
+		return me.SetStr(sections_, key_, value_.ToStr())
+	end func
+	func GetInt(sections_: []char, key_: []char, default_: int): int
+		return me.GetStr(sections_, key_, default_.ToStr()) $ int
+	end func
+
+	-func LoadData(keys: [][]char, values: [][]char): bool
+		var key: []char
+		var value: []char
+		var temp: []byte8 :: SaveData@Load(me.filename)
+		if(temp =& null)
+			return false
+		end if
+		var data: []char :: temp $ []char
+		var i: int :: 0
+		var index: int :: 0
+		while(i < data.Len())
+			do key :: ""
+			do value :: ""
+			while(data[i] <> '=')
+				do key :~ data[i].ToStr()
+				do i :+ 1
+			end while
+			do i :+ 1
+			while(data[i] <> '\n')
+				do value :~ data[i].ToStr()
+				do i :+ 1
+			end while
+			do keys[index] :: key
+			do values[index] :: value
+			do index :+ 1
+			do i :+ 1
+		end while
+		return true
+	end func
+	-func GetLineNum(): int
+		var temp: []byte8 :: SaveData@Load(me.filename)
+		if(temp =& null)
+			return 0
+		end if
+		var data: []char :: temp $ []char
+		var count: int :: 0
+		for i(0, data.Len() - 1)
+			if(data[i] = '\n')
+				do count :+ 1
+			end if
+		end for
+		return count
+	end func
+end class
+
