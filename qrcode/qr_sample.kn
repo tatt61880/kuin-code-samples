@@ -67,7 +67,7 @@ func Do()
 		|"data2 nVersion = \{qrEncode2.getVersion()}\n" ~
 		|"data2 bAutoExtent = \{qrEncode2.getAutoExtent()}\n" ~
 		|"data2 nMaskingNo = \{qrEncode2.getMaskingNo()}\n" ~
-		|"data2 nSymbleSize = \{qrEncode2.getSymbleSize()}\n" ~
+		|"data2 nSymbolSize = \{qrEncode2.getSymbolSize()}\n" ~
 		|"data2(Ascii art):\n\{qrEncode2.toStr()}\n")
 	end if
 
